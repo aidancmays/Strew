@@ -1,0 +1,21 @@
+{
+  "name": "com.aidancmays.strew",
+  "version": "0.1.0",
+  "displayName": "Strew",
+  "description": "Seeded item placement for procedural levels. Spawn nodes say what fits where (a size class and a gameplay tag query), item tables list what can turn up and how often, and a seeded picker fills nodes with items that fit: small things on shelves, large things on the ground, relics only in niches. The same nodes, table and seed give the same placement.",
+  "unity": "6000.3",
+  "documentationUrl": "",
+  "keywords": [
+    "procedural",
+    "items",
+    "loot",
+    "spawning",
+    "placement"
+  ],
+  "author": {
+    "name": "Aidan"
+  },
+  "dependencies": {
+    "com.aidancmays.gameplay-tags": "0.1.0"
+  }
+}
