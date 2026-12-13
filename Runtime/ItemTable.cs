@@ -6,7 +6,7 @@ namespace Strew
 {
     /// <summary>
     /// What can turn up on spawn nodes, and how often. Each entry is a prefab with an <see cref="IStrewable"/>
-    /// component (its size and tags), a weight and an optional limit. <see cref="Pick"/> fills nodes from it.
+    /// component (its size and tags), a weight and an optional limit. <see cref="Pick(IReadOnlyList{SpawnNode}, int)"/> fills nodes from it.
     /// </summary>
     [CreateAssetMenu(menuName = "Strew/Item Table", fileName = "Item Table")]
     public class ItemTable : ScriptableObject
@@ -49,7 +49,15 @@ namespace Strew
         /// that is the same every time, such as piece order). Entries without an IStrewable are skipped with a
         /// warning.
         /// </summary>
-        public List<Placement> Pick(IReadOnlyList<SpawnNode> nodes, int seed)
+        public List<Placement> Pick(IReadOnlyList<SpawnNode> nodes, int seed) => Pick(nodes, seed, 0, null);
+
+        /// <summary>
+        /// As <see cref="Pick(IReadOnlyList{SpawnNode}, int)"/>, picking for an item level: each entry's weight is
+        /// multiplied by <paramref name="rules"/>' factor for its prefab's <see cref="ILevelled"/> (item level and
+        /// rarity) at <paramref name="itemLevel"/>; entries that come out at 0 can't turn up. Null rules = no level
+        /// filtering (the plain pick).
+        /// </summary>
+        public List<Placement> Pick(IReadOnlyList<SpawnNode> nodes, int seed, int itemLevel, LevelRules rules)
         {
             var result = new List<Placement>();
             if (nodes == null || nodes.Count == 0) return result;
@@ -64,11 +72,18 @@ namespace Strew
                     Debug.LogWarning($"{name}: {entry.prefab.name} has no IStrewable component, so it can't be placed.", this);
                     continue;
                 }
+                float weight = entry.weight;
+                if (rules != null)
+                {
+                    entry.prefab.TryGetComponent(out ILevelled levelled);
+                    weight *= levelled != null ? rules.Weight(levelled.ItemLevel, levelled.Rarity, itemLevel) : rules.Weight(0, null, itemLevel);
+                    if (weight <= 0f) continue;
+                }
                 candidates.Add(new StrewPicker.Candidate
                 {
                     size = strewable.Size,
                     tags = strewable.Tags,
-                    weight = entry.weight,
+                    weight = weight,
                     max = entry.max,
                 });
                 prefabs.Add(entry.prefab);

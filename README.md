@@ -19,6 +19,13 @@ how often, and a seeded picker fills the nodes. The same nodes, table and seed g
   `StrewPicker.Fits(nodeSize, query, itemSize, itemTags)` is the one rule: the item is no bigger than the node and
   its tags match the query.
 
+- **`Rarity`** (asset, *Create > Strew > Rarity*): a weight multiplier and a minimum item level.
+- **`ILevelled`**: next to `IStrewable`, an item's **item level** (0 = any level) and **rarity**.
+- **`LevelRules`**: how a table picks for a target item level. Items above the target are out (unless **Levels
+  Above** lets some in), each level below multiplies the weight by **Falloff**, items more than **Levels Below** under
+  it only fill nodes nothing else fits, and the rarity's weight multiplies on top.
+  `table.Pick(nodes, seed, itemLevel, rules)` (shops restocked for the floor just played, loot by depth).
+
 Strew doesn't spawn anything itself: the game collects nodes after building a level (in an order that is the same
 every time) and instantiates or network-spawns the picks at `node.PoseFor(seed)`.
 
